@@ -1,0 +1,1194 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=3.0, viewport-fit=cover">
+<meta name="theme-color" content="#0f172a">
+<title>SG 브랜드 마인드맵</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<style>
+  :root {
+    --bg: #f4f6fb;
+    --grid: #e2e8f0;
+    --surface: #ffffff;
+    --text: #0f172a;
+    --muted: #64748b;
+    --border: #e2e8f0;
+    --accent: #2563eb;
+    --shadow: 0 4px 16px rgba(15, 23, 42, 0.07);
+    --sales-bg: #eff6ff;
+    --sales-bd: #93c5fd;
+    --sales-tx: #1d4ed8;
+    --mkt-bg: #f5f3ff;
+    --mkt-bd: #c4b5fd;
+    --mkt-tx: #6d28d9;
+    --elem-bg: #ecfdf5;
+    --elem-bd: #6ee7b7;
+    --elem-tx: #047857;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Pretendard", "Malgun Gothic", sans-serif;
+    background: var(--bg);
+    color: var(--text);
+  }
+
+  /* Top Toolbar */
+  .topbar {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    z-index: 30;
+    background: rgba(255, 255, 255, 0.92);
+    backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--border);
+    padding: 10px 14px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+  }
+  .brand-title {
+    font-size: 15px;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    margin-right: 6px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    white-space: nowrap;
+  }
+  .search-box {
+    flex: 1;
+    min-width: 140px;
+    max-width: 240px;
+    position: relative;
+  }
+  .search-box input {
+    width: 100%;
+    border: 1px solid var(--border);
+    background: #f8fafc;
+    border-radius: 999px;
+    padding: 7px 12px;
+    font-size: 13px;
+    outline: none;
+    font-family: inherit;
+  }
+  .search-box input:focus { border-color: var(--accent); background: #fff; }
+
+  .pill-group {
+    display: flex;
+    gap: 4px;
+    flex-wrap: wrap;
+  }
+  .pill {
+    border: 1px solid var(--border);
+    background: #fff;
+    color: var(--muted);
+    border-radius: 999px;
+    padding: 6px 11px;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    font-family: inherit;
+    white-space: nowrap;
+  }
+  .pill.active {
+    background: var(--text);
+    color: #fff;
+    border-color: var(--text);
+  }
+  .pill.sales.active { background: var(--sales-tx); border-color: var(--sales-tx); }
+  .pill.mkt.active { background: var(--mkt-tx); border-color: var(--mkt-tx); }
+  .pill.elem.active { background: var(--elem-tx); border-color: var(--elem-tx); }
+
+  .btn-tool {
+    border: 1px solid var(--border);
+    background: #fff;
+    color: var(--text);
+    border-radius: 10px;
+    padding: 6px 10px;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    font-family: inherit;
+    white-space: nowrap;
+  }
+  .btn-tool:hover { background: #f1f5f9; }
+  .btn-tool.primary {
+    background: var(--accent);
+    color: #fff;
+    border-color: var(--accent);
+  }
+
+  /* Viewport / Canvas */
+  .viewport {
+    position: fixed;
+    inset: 0;
+    top: 54px;
+    overflow: hidden;
+    cursor: grab;
+    background-image: radial-gradient(var(--grid) 1.2px, transparent 1.2px);
+    background-size: 24px 24px;
+    touch-action: none;
+  }
+  .viewport.dragging { cursor: grabbing; }
+  .stage {
+    position: absolute;
+    left: 0; top: 0;
+    transform-origin: 0 0;
+  }
+  svg.links {
+    position: absolute;
+    left: 0; top: 0;
+    overflow: visible;
+    pointer-events: none;
+  }
+
+  /* Nodes */
+  .node {
+    position: absolute;
+    transform: translate(-50%, -50%);
+    background: var(--surface);
+    border: 1.5px solid var(--border);
+    border-radius: 14px;
+    padding: 9px 14px;
+    box-shadow: var(--shadow);
+    cursor: pointer;
+    user-select: none;
+    transition: box-shadow 0.15s ease, transform 0.15s ease, opacity 0.2s ease;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    max-width: 240px;
+  }
+  .node:hover {
+    box-shadow: 0 8px 24px rgba(15, 23, 42, 0.12);
+    z-index: 10;
+  }
+  .node.selected {
+    outline: 3px solid rgba(37, 99, 235, 0.35);
+    z-index: 12;
+  }
+  .node.dimmed { opacity: 0.22; }
+  .node.matched {
+    outline: 3px solid #f59e0b;
+    z-index: 11;
+  }
+
+  .node-root {
+    background: #0f172a;
+    color: #fff;
+    border-color: #0f172a;
+    border-radius: 20px;
+    padding: 16px 22px;
+    font-size: 17px;
+    font-weight: 800;
+    box-shadow: 0 12px 30px rgba(15, 23, 42, 0.22);
+    max-width: none;
+  }
+  .node-brand {
+    border-width: 2px;
+    border-radius: 16px;
+    padding: 11px 16px;
+    font-size: 15px;
+    font-weight: 800;
+  }
+  .node-cat {
+    border-radius: 12px;
+    padding: 7px 12px;
+    font-size: 12.5px;
+    font-weight: 800;
+  }
+  .node-cat.sales { background: var(--sales-bg); border-color: var(--sales-bd); color: var(--sales-tx); }
+  .node-cat.mkt { background: var(--mkt-bg); border-color: var(--mkt-bd); color: var(--mkt-tx); }
+  .node-cat.elem { background: var(--elem-bg); border-color: var(--elem-bd); color: var(--elem-tx); }
+
+  .node-leaf {
+    border-radius: 11px;
+    padding: 7px 12px;
+    font-size: 12.5px;
+    font-weight: 600;
+    background: #fff;
+  }
+  .node-leaf.sales { border-left: 4px solid var(--sales-tx); }
+  .node-leaf.mkt { border-left: 4px solid var(--mkt-tx); }
+  .node-leaf.elem { border-left: 4px solid var(--elem-tx); }
+
+  .node-text {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+  .node-sub {
+    font-size: 11px;
+    font-weight: 500;
+    color: var(--muted);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 190px;
+  }
+  .node-root .node-sub { color: #94a3b8; }
+
+  .collapse-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 20px;
+    height: 20px;
+    border-radius: 999px;
+    background: rgba(15, 23, 42, 0.08);
+    font-size: 11px;
+    font-weight: 800;
+    color: inherit;
+    flex-shrink: 0;
+  }
+  .collapse-badge:hover { background: rgba(15, 23, 42, 0.18); }
+
+  /* Zoom Controls */
+  .zoom-bar {
+    position: fixed;
+    left: 16px;
+    bottom: calc(16px + env(safe-area-inset-bottom));
+    z-index: 25;
+    display: flex;
+    gap: 6px;
+    background: rgba(255,255,255,0.92);
+    backdrop-filter: blur(8px);
+    padding: 6px;
+    border-radius: 14px;
+    border: 1px solid var(--border);
+    box-shadow: var(--shadow);
+  }
+
+  /* Editor Drawer */
+  .drawer {
+    position: fixed;
+    right: 16px;
+    top: 68px;
+    width: 320px;
+    max-width: calc(100vw - 32px);
+    max-height: calc(100vh - 90px);
+    overflow-y: auto;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    box-shadow: 0 16px 40px rgba(15, 23, 42, 0.14);
+    padding: 16px;
+    z-index: 40;
+    display: none;
+  }
+  .drawer.open { display: block; }
+  .drawer-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 12px;
+  }
+  .drawer-head h3 { margin: 0; font-size: 15px; font-weight: 800; }
+  .drawer label {
+    display: block;
+    font-size: 11.5px;
+    font-weight: 700;
+    color: var(--muted);
+    margin: 10px 0 4px;
+  }
+  .drawer input, .drawer textarea, .drawer select {
+    width: 100%;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 8px 10px;
+    font-family: inherit;
+    font-size: 13px;
+    outline: none;
+    background: #f8fafc;
+  }
+  .drawer input:focus, .drawer textarea:focus { border-color: var(--accent); background: #fff; }
+  .drawer textarea { resize: vertical; min-height: 60px; }
+  .drawer-actions {
+    display: flex;
+    gap: 6px;
+    margin-top: 12px;
+    flex-wrap: wrap;
+  }
+  .btn-sm {
+    flex: 1;
+    border: 0;
+    border-radius: 10px;
+    padding: 9px 10px;
+    font-size: 12.5px;
+    font-weight: 700;
+    cursor: pointer;
+    font-family: inherit;
+    min-width: 80px;
+  }
+  .btn-save { background: var(--accent); color: #fff; }
+  .btn-add { background: #ecfdf5; color: #047857; }
+  .btn-del { background: #fef2f2; color: #dc2626; }
+  .btn-close {
+    border: 0;
+    background: #f1f5f9;
+    border-radius: 8px;
+    padding: 4px 9px;
+    cursor: pointer;
+    font-weight: 700;
+  }
+
+  .toast {
+    position: fixed;
+    left: 50%;
+    bottom: 24px;
+    transform: translateX(-50%) translateY(20px);
+    background: #0f172a;
+    color: #fff;
+    padding: 9px 16px;
+    border-radius: 999px;
+    font-size: 13px;
+    font-weight: 600;
+    opacity: 0;
+    pointer-events: none;
+    transition: all 0.2s ease;
+    z-index: 60;
+  }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+  @media (max-width: 640px) {
+    .topbar { padding: 8px 10px; gap: 6px; }
+    .brand-title { font-size: 14px; }
+    .viewport { top: 88px; }
+    .drawer {
+      top: auto;
+      bottom: 12px;
+      left: 12px;
+      right: 12px;
+      width: auto;
+      max-width: none;
+      max-height: 55vh;
+    }
+  }
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="brand-title">🧠 SG 브랜드 마인드맵</div>
+  <div class="search-box">
+    <input type="text" id="searchInput" placeholder="채널·키워드 검색 (예: 스마트스토어, 스레드)">
+  </div>
+  <div class="pill-group" id="filterPills">
+    <button class="pill active" data-filter="all">전체</button>
+    <button class="pill sales" data-filter="sales">판매 채널</button>
+    <button class="pill mkt" data-filter="mkt">마케팅 채널</button>
+    <button class="pill elem" data-filter="elem">마케팅 요소</button>
+  </div>
+  <button class="btn-tool primary" id="addBrandBtn">+ 브랜드</button>
+  <button class="btn-tool" id="toggleAllBtn">모두 접기</button>
+  <button class="btn-tool" id="exportBtn">내보내기</button>
+  <button class="btn-tool" id="importBtn">불러오기</button>
+  <button class="btn-tool" id="resetBtn">초기화</button>
+  <input type="file" id="importFile" accept=".json" style="display:none">
+</div>
+
+<div class="viewport" id="viewport">
+  <div class="stage" id="stage">
+    <svg class="links" id="linksSvg"></svg>
+    <div id="nodesLayer"></div>
+  </div>
+</div>
+
+<div class="zoom-bar">
+  <button class="btn-tool" id="zoomOutBtn">－</button>
+  <button class="btn-tool" id="fitBtn">전체 맞춤</button>
+  <button class="btn-tool" id="zoomInBtn">＋</button>
+</div>
+
+<div class="drawer" id="drawer">
+  <div class="drawer-head">
+    <h3 id="drawerTitle">노드 편집</h3>
+    <button class="btn-close" id="drawerClose">닫기</button>
+  </div>
+  <div id="drawerBody"></div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+(function() {
+  const STORAGE_KEY = 'sg_brand_mindmap_v1';
+
+  const DEFAULT_DATA = {
+    id: 'root',
+    label: 'SG 브랜드 포트폴리오',
+    note: '8개 브랜드 판매·마케팅 맵',
+    brands: [
+      {
+        id: 'eggman',
+        label: '🥚 에그만',
+        color: '#f59e0b',
+        side: 'left',
+        note: '구운란 · 생란 데일리 출고',
+        collapsed: false,
+        categories: [
+          {
+            id: 'eggman-sales', kind: 'sales', label: '판매 채널', collapsed: false,
+            items: [
+              { id: 'eg-s1', label: '네이버 스마트스토어', note: '주력 채널 · 평일 12시 발주' },
+              { id: 'eg-s2', label: '쿠팡 / 로켓그로스', note: '주문이행점수 90점 이상 관리' }
+            ]
+          },
+          {
+            id: 'eggman-mkt', kind: 'mkt', label: '마케팅 채널', collapsed: false,
+            items: [
+              { id: 'eg-m1', label: '네이버애즈 (ADVoost)', note: '쇼핑 검색 광고 집행' },
+              { id: 'eg-m2', label: '릴스 · 숏폼', note: '클레이 릴스 / 한 알의 크리스마스' },
+              { id: 'eg-m3', label: '네이버 톡톡 · Q&A', note: '4시간 주기 자동 점검/응대' }
+            ]
+          },
+          {
+            id: 'eggman-elem', kind: 'elem', label: '마케팅 요소', collapsed: false,
+            items: [
+              { id: 'eg-e1', label: '당일 12시 출고 루틴', note: '우체국 택배 마감 연동' },
+              { id: 'eg-e2', label: '파손 3천원 이하 즉시 보상', note: '네이버페이 포인트 빠른 케어' }
+            ]
+          }
+        ]
+      },
+      {
+        id: 'pochua',
+        label: '💋 포츄아 (POCHUA)',
+        color: '#ec4899',
+        side: 'left',
+        note: '러브 츄 립에센스 · 12/27 오픈',
+        collapsed: false,
+        categories: [
+          {
+            id: 'pochua-sales', kind: 'sales', label: '판매 채널', collapsed: false,
+            items: [
+              { id: 'po-s1', label: '자사몰 (pochua.com)', note: '출시 알림 폼 · 12/27 오픈' },
+              { id: 'po-s2', label: '네이버 스마트스토어', note: '런칭 동시 입점' }
+            ]
+          },
+          {
+            id: 'pochua-mkt', kind: 'mkt', label: '마케팅 채널', collapsed: false,
+            items: [
+              { id: 'po-m1', label: '스레드 (Threads)', note: '1종 선출시 + 6색 코덕 추천 시딩' },
+              { id: 'po-m2', label: '인스타그램', note: '런칭 릴스 · 캐릭터(쪽이 등)' },
+              { id: 'po-m3', label: '카카오톡 채널', note: 'pf.kakao.com/_GeDvX 출시 알림' }
+            ]
+          },
+          {
+            id: 'pochua-elem', kind: 'elem', label: '마케팅 요소', collapsed: false,
+            items: [
+              { id: 'po-e1', label: '메인 카피', note: '내 주머니 쏙, 입술엔 맑은 톡!' },
+              { id: 'po-e2', label: '론칭 특가 / 8컬러', note: 'LOVE CHU COLOR CLUB · 키링 굿즈' }
+            ]
+          }
+        ]
+      },
+      {
+        id: 'minouar',
+        label: '✨ 미누아르',
+        color: '#8b5cf6',
+        side: 'left',
+        note: 'The Art of Daily Care',
+        collapsed: false,
+        categories: [
+          {
+            id: 'minouar-sales', kind: 'sales', label: '판매 채널', collapsed: false,
+            items: [
+              { id: 'mi-s1', label: '자사몰', note: '프리미엄 스킨케어 라인' },
+              { id: 'mi-s2', label: '올리브영 (검토)', note: '입점 제안 준비 중' }
+            ]
+          },
+          {
+            id: 'minouar-mkt', kind: 'mkt', label: '마케팅 채널', collapsed: false,
+            items: [
+              { id: 'mi-m1', label: '인스타그램 화보', note: 'V4 7장 무드 비주얼' },
+              { id: 'mi-m2', label: '뮤트 스튜디오 룩북', note: '브랜드 필름·화보 연동' }
+            ]
+          },
+          {
+            id: 'minouar-elem', kind: 'elem', label: '마케팅 요소', collapsed: false,
+            items: [
+              { id: 'mi-e1', label: '브랜드 슬로건', note: '매일 들인 시간이, 나의 빛이 된다.' },
+              { id: 'mi-e2', label: '미백 기능성 · Daily Ritual', note: '토닝 샷 크림 첫 2종' }
+            ]
+          }
+        ]
+      },
+      {
+        id: 'orinoum',
+        label: '🍡 오리노움',
+        color: '#10b981',
+        side: 'left',
+        note: '콩떡 콤비 캐릭터 IP',
+        collapsed: false,
+        categories: [
+          {
+            id: 'orinoum-sales', kind: 'sales', label: '판매 채널', collapsed: false,
+            items: [
+              { id: 'or-s1', label: '굿즈 · IP 라이선스', note: '캐릭터 팬덤 확장 후 연동' }
+            ]
+          },
+          {
+            id: 'orinoum-mkt', kind: 'mkt', label: '마케팅 채널', collapsed: false,
+            items: [
+              { id: 'or-m1', label: '인스타그램 (@orinoumnote)', note: '릴스 L02 등' },
+              { id: 'or-m2', label: '유튜브 쇼츠 · 네이버 블로그', note: '3채널 어사이드 자동 업로드' },
+              { id: 'or-m3', label: '스레드 (19:00 자동 발행)', note: '데일리 텍스트/이미지' }
+            ]
+          },
+          {
+            id: 'orinoum-elem', kind: 'elem', label: '마케팅 요소', collapsed: false,
+            items: [
+              { id: 'or-e1', label: '콩떡 콤비 캐릭터', note: '친근한 라인아트·일상 숏폼' }
+            ]
+          }
+        ]
+      },
+      {
+        id: 'aer',
+        label: '🫧 아에르 (AER)',
+        color: '#06b6d4',
+        side: 'right',
+        note: '윤곽마스크 · 데일리 케어',
+        collapsed: false,
+        categories: [
+          {
+            id: 'aer-sales', kind: 'sales', label: '판매 채널', collapsed: false,
+            items: [
+              { id: 'ae-s1', label: '네이버 스마트스토어', note: '자사 판매 채널' },
+              { id: 'ae-s2', label: '자사몰', note: '프로모션 번들' }
+            ]
+          },
+          {
+            id: 'aer-mkt', kind: 'mkt', label: '마케팅 채널', collapsed: false,
+            items: [
+              { id: 'ae-m1', label: '릴스 · 숏폼 광고', note: '윤곽마스크 21초 영상(v8~v11)' }
+            ]
+          },
+          {
+            id: 'aer-elem', kind: 'elem', label: '마케팅 요소', collapsed: false,
+            items: [
+              { id: 'ae-e1', label: '밀착·윤곽 리프팅 소구', note: '직관적 내레이션 훅' }
+            ]
+          }
+        ]
+      },
+      {
+        id: 'sseoul',
+        label: '🏙️ 에스서울',
+        color: '#3b82f6',
+        side: 'right',
+        note: '(주)에스서울정보 · 브랜드 허브',
+        collapsed: false,
+        categories: [
+          {
+            id: 'sseoul-sales', kind: 'sales', label: '판매 채널', collapsed: false,
+            items: [
+              { id: 'ss-s1', label: 'B2B · 파트너십', note: '동업 · 유통 대행 · 기획' }
+            ]
+          },
+          {
+            id: 'sseoul-mkt', kind: 'mkt', label: '마케팅 채널', collapsed: false,
+            items: [
+              { id: 'ss-m1', label: '공식 소개서 · 명함', note: '뮤트 디자인 리뉴얼' }
+            ]
+          },
+          {
+            id: 'sseoul-elem', kind: 'elem', label: '마케팅 요소', collapsed: false,
+            items: [
+              { id: 'ss-e1', label: '멀티 브랜드 인큐베이팅', note: 'RYVE 428 거점 · 통합 운영' }
+            ]
+          }
+        ]
+      },
+      {
+        id: 'footsies',
+        label: '🦶 풋크림 (Footsies)',
+        color: '#f97316',
+        side: 'right',
+        note: 'Fifty Recipe · 풋케어 라인',
+        collapsed: false,
+        categories: [
+          {
+            id: 'footsies-sales', kind: 'sales', label: '판매 채널', collapsed: false,
+            items: [
+              { id: 'fo-s1', label: '네이버 스마트스토어', note: '런칭 예정' },
+              { id: 'fo-s2', label: '글로벌 채널 (검토)', note: '네이밍 중복 확인 중' }
+            ]
+          },
+          {
+            id: 'footsies-mkt', kind: 'mkt', label: '마케팅 채널', collapsed: false,
+            items: [
+              { id: 'fo-m1', label: '스레드 · 인스타 숏폼', note: '비포/애프터 직관 소구' }
+            ]
+          },
+          {
+            id: 'footsies-elem', kind: 'elem', label: '마케팅 요소', collapsed: false,
+            items: [
+              { id: 'fo-e1', label: '발자국 OO 심볼 로고', note: '귀엽고 기억되는 워드마크' }
+            ]
+          }
+        ]
+      },
+      {
+        id: 'meorikal',
+        label: '💇‍♀️ 머리칼',
+        color: '#6366f1',
+        side: 'right',
+        note: '두피 · 모발 집중 케어',
+        collapsed: false,
+        categories: [
+          {
+            id: 'meorikal-sales', kind: 'sales', label: '판매 채널', collapsed: false,
+            items: [
+              { id: 'me-s1', label: '네이버 스마트스토어', note: '단품 · 세트 구성' },
+              { id: 'me-s2', label: '공동구매 · 자사몰', note: '재구매 중심' }
+            ]
+          },
+          {
+            id: 'meorikal-mkt', kind: 'mkt', label: '마케팅 채널', collapsed: false,
+            items: [
+              { id: 'me-m1', label: '인스타그램 · 릴스', note: '사용감·향·모발 변화' }
+            ]
+          },
+          {
+            id: 'meorikal-elem', kind: 'elem', label: '마케팅 요소', collapsed: false,
+            items: [
+              { id: 'me-e1', label: '직관적 한국어 브랜드명', note: '생활 밀착형 헤어 솔루션' }
+            ]
+          }
+        ]
+      }
+    ]
+  };
+
+  let data = loadData();
+  let filterKind = 'all';
+  let searchQuery = '';
+  let selectedId = null;
+
+  // Pan & Zoom state
+  let scale = 0.85;
+  let panX = 0;
+  let panY = 0;
+  let isPanning = false;
+  let startX = 0, startY = 0;
+  let lastTouchDist = 0;
+
+  const $ = (id) => document.getElementById(id);
+  const stage = $('stage');
+  const viewport = $('viewport');
+  const linksSvg = $('linksSvg');
+  const nodesLayer = $('nodesLayer');
+
+  function loadData() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      return raw ? JSON.parse(raw) : JSON.parse(JSON.stringify(DEFAULT_DATA));
+    } catch (e) {
+      return JSON.parse(JSON.stringify(DEFAULT_DATA));
+    }
+  }
+  function saveData() {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+  }
+  function showToast(msg) {
+    const t = $('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    clearTimeout(showToast._t);
+    showToast._t = setTimeout(() => t.classList.remove('show'), 2000);
+  }
+  function uid(prefix) {
+    return prefix + '_' + Math.random().toString(36).slice(2, 8);
+  }
+
+  function applyTransform() {
+    stage.style.transform = `translate(${panX}px, ${panY}px) scale(${scale})`;
+  }
+
+  // Layout engine: balanced horizontal two-sided mindmap
+  function computeLayout() {
+    const nodes = [];
+    const edges = [];
+
+    const LEAF_H = 54;
+    const CAT_GAP = 16;
+    const BRAND_GAP = 36;
+    const X_BRAND = 310;
+    const X_CAT = 590;
+    const X_LEAF = 870;
+
+    function getCatHeight(cat) {
+      if (filterKind !== 'all' && cat.kind !== filterKind) return 0;
+      if (cat.collapsed || !cat.items.length) return 44;
+      return Math.max(44, cat.items.length * LEAF_H);
+    }
+
+    function getBrandHeight(b) {
+      if (b.collapsed) return 60;
+      let total = 0;
+      let visibleCats = 0;
+      b.categories.forEach(c => {
+        const h = getCatHeight(c);
+        if (h > 0) {
+          total += h;
+          visibleCats++;
+        }
+      });
+      if (!visibleCats) return 60;
+      return Math.max(60, total + (visibleCats - 1) * CAT_GAP);
+    }
+
+    function layoutSide(brands, dir) {
+      const heights = brands.map(getBrandHeight);
+      const totalH = heights.reduce((a, b) => a + b, 0) + Math.max(0, brands.length - 1) * BRAND_GAP;
+      let curY = -totalH / 2;
+
+      brands.forEach((b, idx) => {
+        const bh = heights[idx];
+        const by = curY + bh / 2;
+        const bx = dir * X_BRAND;
+
+        nodes.push({
+          id: b.id, type: 'brand', x: bx, y: by, label: b.label, note: b.note,
+          color: b.color, collapsed: b.collapsed, ref: b
+        });
+        edges.push({ x1: 0, y1: 0, x2: bx, y2: by, color: b.color, width: 3 });
+
+        if (!b.collapsed) {
+          const visCats = b.categories.filter(c => filterKind === 'all' || c.kind === filterKind);
+          const catHeights = visCats.map(getCatHeight);
+          const catsTotal = catHeights.reduce((a, v) => a + v, 0) + Math.max(0, visCats.length - 1) * CAT_GAP;
+          let cy = by - catsTotal / 2;
+
+          visCats.forEach((c, cidx) => {
+            const ch = catHeights[cidx];
+            const midCy = cy + ch / 2;
+            const cx = dir * X_CAT;
+
+            nodes.push({
+              id: c.id, type: 'cat', kind: c.kind, x: cx, y: midCy, label: c.label,
+              collapsed: c.collapsed, count: c.items.length, ref: c, brand: b
+            });
+            edges.push({ x1: bx, y1: by, x2: cx, y2: midCy, color: b.color, width: 2, opacity: 0.65 });
+
+            if (!c.collapsed && c.items.length) {
+              const leavesTotal = c.items.length * LEAF_H;
+              let ly = midCy - leavesTotal / 2 + LEAF_H / 2;
+              c.items.forEach(item => {
+                const lx = dir * X_LEAF;
+                nodes.push({
+                  id: item.id, type: 'leaf', kind: c.kind, x: lx, y: ly,
+                  label: item.label, note: item.note, ref: item, cat: c, brand: b
+                });
+                edges.push({ x1: cx, y1: midCy, x2: lx, y2: ly, color: b.color, width: 1.5, opacity: 0.45 });
+                ly += LEAF_H;
+              });
+            }
+            cy += ch + CAT_GAP;
+          });
+        }
+        curY += bh + BRAND_GAP;
+      });
+    }
+
+    nodes.push({
+      id: 'root', type: 'root', x: 0, y: 0, label: data.label, note: data.note, ref: data
+    });
+
+    const leftBrands = data.brands.filter((b, i) => (b.side ? b.side === 'left' : i % 2 === 0));
+    const rightBrands = data.brands.filter((b, i) => (b.side ? b.side === 'right' : i % 2 === 1));
+    layoutSide(leftBrands, -1);
+    layoutSide(rightBrands, 1);
+
+    return { nodes, edges };
+  }
+
+  function render() {
+    const { nodes, edges } = computeLayout();
+    const q = searchQuery.trim().toLowerCase();
+
+    // Render SVG curved edges
+    linksSvg.innerHTML = edges.map(e => {
+      const mx = (e.x1 + e.x2) / 2;
+      const d = `M ${e.x1} ${e.y1} C ${mx} ${e.y1}, ${mx} ${e.y2}, ${e.x2} ${e.y2}`;
+      return `<path d="${d}" fill="none" stroke="${e.color}" stroke-width="${e.width}" stroke-opacity="${e.opacity || 0.85}" stroke-linecap="round"/>`;
+    }).join('');
+
+    // Render nodes
+    nodesLayer.innerHTML = '';
+    nodes.forEach(n => {
+      const el = document.createElement('div');
+      let cls = 'node ';
+      if (n.type === 'root') cls += 'node-root';
+      else if (n.type === 'brand') cls += 'node-brand';
+      else if (n.type === 'cat') cls += `node-cat ${n.kind}`;
+      else cls += `node-leaf ${n.kind}`;
+
+      if (selectedId === n.id) cls += ' selected';
+
+      const textMatch = !q || (n.label && n.label.toLowerCase().includes(q)) || (n.note && n.note.toLowerCase().includes(q));
+      if (q) {
+        if (textMatch) cls += ' matched';
+        else if (n.type !== 'root') cls += ' dimmed';
+      }
+
+      el.className = cls;
+      el.style.left = n.x + 'px';
+      el.style.top = n.y + 'px';
+      if (n.type === 'brand') el.style.borderColor = n.color;
+
+      const textWrap = document.createElement('div');
+      textWrap.className = 'node-text';
+      const titleSpan = document.createElement('span');
+      titleSpan.textContent = n.label;
+      textWrap.appendChild(titleSpan);
+
+      if (n.note && n.type !== 'cat') {
+        const sub = document.createElement('span');
+        sub.className = 'node-sub';
+        sub.textContent = n.note;
+        textWrap.appendChild(sub);
+      }
+      el.appendChild(textWrap);
+
+      if (n.type === 'brand' || n.type === 'cat') {
+        const badge = document.createElement('span');
+        badge.className = 'collapse-badge';
+        badge.textContent = n.collapsed ? '+' : '−';
+        badge.title = n.collapsed ? '펼치기' : '접기';
+        badge.onclick = (ev) => {
+          ev.stopPropagation();
+          n.ref.collapsed = !n.ref.collapsed;
+          saveData();
+          render();
+        };
+        el.appendChild(badge);
+      }
+
+      el.onclick = (ev) => {
+        ev.stopPropagation();
+        selectedId = n.id;
+        render();
+        openDrawer(n);
+      };
+
+      nodesLayer.appendChild(el);
+    });
+  }
+
+  function fitView() {
+    const { nodes } = computeLayout();
+    if (!nodes.length) return;
+    let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
+    nodes.forEach(n => {
+      minX = Math.min(minX, n.x - 140);
+      maxX = Math.max(maxX, n.x + 140);
+      minY = Math.min(minY, n.y - 40);
+      maxY = Math.max(maxY, n.y + 40);
+    });
+    const vw = viewport.clientWidth;
+    const vh = viewport.clientHeight;
+    const w = maxX - minX;
+    const h = maxY - minY;
+    scale = Math.min(1.05, Math.max(0.28, Math.min((vw - 40) / w, (vh - 40) / h)));
+    const cx = (minX + maxX) / 2;
+    const cy = (minY + maxY) / 2;
+    panX = vw / 2 - cx * scale;
+    panY = vh / 2 - cy * scale;
+    applyTransform();
+  }
+
+  function openDrawer(n) {
+    const d = $('drawer');
+    const title = $('drawerTitle');
+    const body = $('drawerBody');
+    d.classList.add('open');
+
+    if (n.type === 'root') {
+      title.textContent = '🌐 전체 맵 설정';
+      body.innerHTML = `
+        <label>맵 이름</label>
+        <input id="edLabel" value="${esc(n.ref.label)}">
+        <label>설명 메모</label>
+        <input id="edNote" value="${esc(n.ref.note || '')}">
+        <div class="drawer-actions">
+          <button class="btn-sm btn-save" id="saveNodeBtn">저장</button>
+          <button class="btn-sm btn-add" id="addChildBtn">+ 새 브랜드</button>
+        </div>`;
+      $('saveNodeBtn').onclick = () => {
+        n.ref.label = $('edLabel').value.trim() || n.ref.label;
+        n.ref.note = $('edNote').value.trim();
+        saveData(); render(); showToast('저장했어요!');
+      };
+      $('addChildBtn').onclick = () => addNewBrand();
+      return;
+    }
+
+    if (n.type === 'brand') {
+      title.textContent = '🏷️ 브랜드 편집';
+      body.innerHTML = `
+        <label>브랜드 이름</label>
+        <input id="edLabel" value="${esc(n.ref.label)}">
+        <label>한 줄 메모</label>
+        <input id="edNote" value="${esc(n.ref.note || '')}">
+        <label>컬러 / 배치 방향</label>
+        <div style="display:flex;gap:8px;">
+          <input type="color" id="edColor" value="${n.ref.color}" style="width:54px;padding:2px;height:36px;">
+          <select id="edSide">
+            <option value="left" ${n.ref.side==='left'?'selected':''}>왼쪽 배치</option>
+            <option value="right" ${n.ref.side==='right'?'selected':''}>오른쪽 배치</option>
+          </select>
+        </div>
+        <div class="drawer-actions">
+          <button class="btn-sm btn-save" id="saveNodeBtn">저장</button>
+          <button class="btn-sm btn-del" id="delNodeBtn">브랜드 삭제</button>
+        </div>`;
+      $('saveNodeBtn').onclick = () => {
+        n.ref.label = $('edLabel').value.trim() || n.ref.label;
+        n.ref.note = $('edNote').value.trim();
+        n.ref.color = $('edColor').value;
+        n.ref.side = $('edSide').value;
+        saveData(); render(); showToast('브랜드 수정 완료!');
+      };
+      $('delNodeBtn').onclick = () => {
+        if (!confirm(`"${n.ref.label}" 브랜드를 삭제할까요?`)) return;
+        data.brands = data.brands.filter(b => b.id !== n.ref.id);
+        selectedId = null; d.classList.remove('open');
+        saveData(); render(); showToast('삭제했어요.');
+      };
+      return;
+    }
+
+    if (n.type === 'cat') {
+      title.textContent = `📂 ${n.brand.label} · ${n.ref.label}`;
+      body.innerHTML = `
+        <label>새 항목 추가</label>
+        <input id="newItemLabel" placeholder="예: 쿠팡 로켓배송, 인스타 공동구매">
+        <label>메모 / 상세 설명</label>
+        <input id="newItemNote" placeholder="선택 입력">
+        <div class="drawer-actions">
+          <button class="btn-sm btn-add" id="addItemBtn">+ 항목 추가</button>
+        </div>`;
+      $('addItemBtn').onclick = () => {
+        const lbl = $('newItemLabel').value.trim();
+        if (!lbl) return showToast('항목 이름을 입력해 주세요.');
+        n.ref.items.push({ id: uid('it'), label: lbl, note: $('newItemNote').value.trim() });
+        n.ref.collapsed = false;
+        saveData(); render(); showToast('항목 추가 완료!');
+        $('newItemLabel').value = '';
+        $('newItemNote').value = '';
+      };
+      return;
+    }
+
+    if (n.type === 'leaf') {
+      title.textContent = `✏️ ${n.brand.label} · ${n.cat.label}`;
+      body.innerHTML = `
+        <label>항목 이름</label>
+        <input id="edLabel" value="${esc(n.ref.label)}">
+        <label>상세 메모 / URL</label>
+        <textarea id="edNote">${esc(n.ref.note || '')}</textarea>
+        <div class="drawer-actions">
+          <button class="btn-sm btn-save" id="saveNodeBtn">저장</button>
+          <button class="btn-sm btn-del" id="delNodeBtn">삭제</button>
+        </div>`;
+      $('saveNodeBtn').onclick = () => {
+        n.ref.label = $('edLabel').value.trim() || n.ref.label;
+        n.ref.note = $('edNote').value.trim();
+        saveData(); render(); showToast('저장했어요!');
+      };
+      $('delNodeBtn').onclick = () => {
+        n.cat.items = n.cat.items.filter(x => x.id !== n.ref.id);
+        selectedId = null; d.classList.remove('open');
+        saveData(); render(); showToast('삭제했어요.');
+      };
+    }
+  }
+
+  function addNewBrand() {
+    const name = prompt('새 브랜드 이름을 입력해 주세요:');
+    if (!name || !name.trim()) return;
+    const palette = ['#2563eb', '#ec4899', '#10b981', '#f59e0b', '#8b5cf6', '#06b6d4'];
+    const color = palette[data.brands.length % palette.length];
+    const bid = uid('br');
+    data.brands.push({
+      id: bid,
+      label: name.trim(),
+      color,
+      side: data.brands.length % 2 === 0 ? 'left' : 'right',
+      note: '신규 브랜드',
+      collapsed: false,
+      categories: [
+        { id: bid + '-sales', kind: 'sales', label: '판매 채널', collapsed: false, items: [] },
+        { id: bid + '-mkt', kind: 'mkt', label: '마케팅 채널', collapsed: false, items: [] },
+        { id: bid + '-elem', kind: 'elem', label: '마케팅 요소', collapsed: false, items: [] }
+      ]
+    });
+    saveData(); render(); fitView(); showToast('새 브랜드 추가 완료!');
+  }
+
+  function esc(s) {
+    return String(s).replace(/[&<>"']/g, c => ({
+      '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
+    }[c]));
+  }
+
+  // Panning & Wheel Zoom
+  viewport.addEventListener('mousedown', (e) => {
+    if (e.target.closest('.node')) return;
+    isPanning = true;
+    viewport.classList.add('dragging');
+    startX = e.clientX - panX;
+    startY = e.clientY - panY;
+  });
+  window.addEventListener('mousemove', (e) => {
+    if (!isPanning) return;
+    panX = e.clientX - startX;
+    panY = e.clientY - startY;
+    applyTransform();
+  });
+  window.addEventListener('mouseup', () => {
+    isPanning = false;
+    viewport.classList.remove('dragging');
+  });
+
+  viewport.addEventListener('wheel', (e) => {
+    e.preventDefault();
+    const factor = e.deltaY < 0 ? 1.1 : 0.9;
+    const newScale = Math.min(2.2, Math.max(0.25, scale * factor));
+    const rect = viewport.getBoundingClientRect();
+    const mx = e.clientX - rect.left;
+    const my = e.clientY - rect.top;
+    panX = mx - (mx - panX) * (newScale / scale);
+    panY = my - (my - panY) * (newScale / scale);
+    scale = newScale;
+    applyTransform();
+  }, { passive: false });
+
+  // Touch pan & pinch zoom
+  viewport.addEventListener('touchstart', (e) => {
+    if (e.target.closest('.node')) return;
+    if (e.touches.length === 1) {
+      isPanning = true;
+      startX = e.touches[0].clientX - panX;
+      startY = e.touches[0].clientY - panY;
+    } else if (e.touches.length === 2) {
+      isPanning = false;
+      lastTouchDist = Math.hypot(
+        e.touches[0].clientX - e.touches[1].clientX,
+        e.touches[0].clientY - e.touches[1].clientY
+      );
+    }
+  }, { passive: true });
+
+  viewport.addEventListener('touchmove', (e) => {
+    if (e.touches.length === 1 && isPanning) {
+      panX = e.touches[0].clientX - startX;
+      panY = e.touches[0].clientY - startY;
+      applyTransform();
+    } else if (e.touches.length === 2) {
+      e.preventDefault();
+      const dist = Math.hypot(
+        e.touches[0].clientX - e.touches[1].clientX,
+        e.touches[0].clientY - e.touches[1].clientY
+      );
+      if (lastTouchDist > 0) {
+        const factor = dist / lastTouchDist;
+        const newScale = Math.min(2.2, Math.max(0.25, scale * factor));
+        const rect = viewport.getBoundingClientRect();
+        const cx = (e.touches[0].clientX + e.touches[1].clientX) / 2 - rect.left;
+        const cy = (e.touches[0].clientY + e.touches[1].clientY) / 2 - rect.top;
+        panX = cx - (cx - panX) * (newScale / scale);
+        panY = cy - (cy - panY) * (newScale / scale);
+        scale = newScale;
+        applyTransform();
+      }
+      lastTouchDist = dist;
+    }
+  }, { passive: false });
+
+  viewport.addEventListener('touchend', () => {
+    isPanning = false;
+    lastTouchDist = 0;
+  });
+
+  // Toolbar controls
+  $('searchInput').addEventListener('input', (e) => {
+    searchQuery = e.target.value;
+    render();
+  });
+
+  document.querySelectorAll('#filterPills .pill').forEach(p => {
+    p.onclick = () => {
+      document.querySelectorAll('#filterPills .pill').forEach(x => x.classList.remove('active'));
+      p.classList.add('active');
+      filterKind = p.dataset.filter;
+      render();
+      fitView();
+    };
+  });
+
+  $('addBrandBtn').onclick = addNewBrand;
+
+  let allCollapsed = false;
+  $('toggleAllBtn').onclick = () => {
+    allCollapsed = !allCollapsed;
+    data.brands.forEach(b => { b.collapsed = allCollapsed; });
+    $('toggleAllBtn').textContent = allCollapsed ? '모두 펼치기' : '모두 접기';
+    saveData(); render(); fitView();
+  };
+
+  $('zoomInBtn').onclick = () => { scale = Math.min(2.2, scale * 1.18); applyTransform(); };
+  $('zoomOutBtn').onclick = () => { scale = Math.max(0.25, scale / 1.18); applyTransform(); };
+  $('fitBtn').onclick = fitView;
+  $('drawerClose').onclick = () => { $('drawer').classList.remove('open'); selectedId = null; render(); };
+
+  $('exportBtn').onclick = () => {
+    const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = `sg-brand-mindmap-${new Date().toISOString().slice(0,10)}.json`;
+    a.click();
+    showToast('JSON 파일로 내보냈어요!');
+  };
+
+  $('importBtn').onclick = () => $('importFile').click();
+  $('importFile').onchange = (e) => {
+    const f = e.target.files[0];
+    if (!f) return;
+    const r = new FileReader();
+    r.onload = (ev) => {
+      try {
+        const parsed = JSON.parse(ev.target.result);
+        if (!parsed.brands) throw new Error('invalid');
+        data = parsed;
+        saveData(); render(); fitView(); showToast('불러오기 완료!');
+      } catch (err) {
+        showToast('올바른 마인드맵 JSON 파일이 아니에요.');
+      }
+    };
+    r.readAsText(f);
+  };
+
+  $('resetBtn').onclick = () => {
+    if (!confirm('기본 8개 브랜드 초기 데이터로 되돌릴까요?')) return;
+    data = JSON.parse(JSON.stringify(DEFAULT_DATA));
+    saveData(); render(); fitView(); showToast('초기화 완료!');
+  };
+
+  render();
+  setTimeout(fitView, 40);
+})();
+</script>
+</body>
+</html>

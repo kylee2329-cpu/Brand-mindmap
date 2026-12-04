@@ -1,0 +1,17 @@
+{
+  "name": "SG 브랜드 마인드맵",
+  "short_name": "브랜드맵",
+  "description": "8개 브랜드 판매 채널·마케팅 채널·마케팅 요소 한눈에 보기",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#f8fafc",
+  "theme_color": "#0f172a",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
