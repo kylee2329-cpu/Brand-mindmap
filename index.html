@@ -154,6 +154,7 @@
   .node {
     position: absolute;
     transform: translate(-50%, -50%);
+    width: max-content;
     background: var(--surface);
     border: 1.5px solid var(--border);
     border-radius: 14px;
@@ -900,7 +901,7 @@
     const vh = viewport.clientHeight;
     const w = maxX - minX;
     const h = maxY - minY;
-    scale = Math.min(1.05, Math.max(0.28, Math.min((vw - 40) / w, (vh - 40) / h)));
+    scale = Math.min(1.05, Math.max(0.12, Math.min((vw - 40) / w, (vh - 40) / h)));
     const cx = (minX + maxX) / 2;
     const cy = (minY + maxY) / 2;
     panX = vw / 2 - cx * scale;
@@ -1185,6 +1186,16 @@
     data = JSON.parse(JSON.stringify(DEFAULT_DATA));
     saveData(); render(); fitView(); showToast('초기화 완료!');
   };
+
+  function syncViewportTop() {
+    const tb = document.querySelector('.topbar');
+    if (tb) viewport.style.top = tb.offsetHeight + 'px';
+  }
+  window.addEventListener('resize', syncViewportTop);
+  if (window.ResizeObserver) {
+    new ResizeObserver(syncViewportTop).observe(document.querySelector('.topbar'));
+  }
+  syncViewportTop();
 
   render();
   setTimeout(fitView, 40);
